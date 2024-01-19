@@ -27,3 +27,4 @@ echo "Test found that program successful handles non integer inputs"
 # Cleans up files created
 rm bad_input.txt
 rm joe.txt
+exit 0
