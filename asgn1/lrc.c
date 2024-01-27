@@ -36,12 +36,13 @@ int main() {
 
     while (1) {
         for (int i = 0; i < num_players; i++) {
-            if (player_chips[i] == 0) {
-                continue;
-            }
+            if (player_chips[i] > 0) {
+                int rolls = 3;
+                if (player_chips[i] < 3) {
+                    rolls = player_chips[i];
+                }
 
-            for (int j = 0; j < 3; j++) {
-                if (player_chips[i] > 0) {
+                for (int j = 0; j < rolls; j++) { 
                     int dice_roll = random() % 6;
                     Position roll = die[dice_roll];
 
@@ -63,27 +64,31 @@ int main() {
                         //printf("rolled a center\n");
                         player_chips[i] -= 1;
                     }
-                }
 
-                int players_having_chips = 0;
-                int player_have_chip = -1;
+                  }
 
-                for (int p = 0; p < num_players; p++) {
-                    if (player_chips[p] > 0) {
-                        players_having_chips += 1;
-                        player_have_chip = p;
+		printf("%s: ends her turn with %d\n", player_name[i], player_chips[i]);
+
+	    }
+		    int players_having_chips = 0;
+                    int player_have_chip = -1;
+
+                    for (int p = 0; p < num_players; p++) {
+                        if (player_chips[p] > 0) {
+                            players_having_chips += 1;
+                            player_have_chip = p;
+                        }
+                    }
+
+                    if (players_having_chips == 1) {
+                        printf("%s won!\n", player_name[player_have_chip]);
+                        return 0;
                     }
                 }
 
-                if (players_having_chips == 1) {
-                    printf("%s won!\n", player_name[player_have_chip]);
-                    return 0;
-                }
+            
             }
+        
 
-            printf("%s: ends her turn with %d\n", player_name[i], player_chips[i]);
-        }
+        return 0;
     }
-
-    return 0;
-}
