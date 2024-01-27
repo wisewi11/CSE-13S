@@ -42,7 +42,7 @@ int main() {
                     rolls = player_chips[i];
                 }
 
-                for (int j = 0; j < rolls; j++) { 
+                for (int j = 0; j < rolls; j++) {
                     int dice_roll = random() % 6;
                     Position roll = die[dice_roll];
 
@@ -64,31 +64,26 @@ int main() {
                         //printf("rolled a center\n");
                         player_chips[i] -= 1;
                     }
-
-                  }
-
-		printf("%s: ends her turn with %d\n", player_name[i], player_chips[i]);
-
-	    }
-		    int players_having_chips = 0;
-                    int player_have_chip = -1;
-
-                    for (int p = 0; p < num_players; p++) {
-                        if (player_chips[p] > 0) {
-                            players_having_chips += 1;
-                            player_have_chip = p;
-                        }
-                    }
-
-                    if (players_having_chips == 1) {
-                        printf("%s won!\n", player_name[player_have_chip]);
-                        return 0;
-                    }
                 }
 
-            
+                printf("%s: ends her turn with %d\n", player_name[i], player_chips[i]);
             }
-        
+            int players_having_chips = 0;
+            int player_have_chip = -1;
 
-        return 0;
+            for (int p = 0; p < num_players; p++) {
+                if (player_chips[p] > 0) {
+                    players_having_chips += 1;
+                    player_have_chip = p;
+                }
+            }
+
+            if (players_having_chips == 1) {
+                printf("%s won!\n", player_name[player_have_chip]);
+                return 0;
+            }
+        }
     }
+
+    return 0;
+}
