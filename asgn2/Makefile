@@ -18,5 +18,7 @@ clean:
 format:
 	clang-format -i -style=file *.[ch]
 
-.PHONY: all clean format
-
+tester: test_functionality
+	# bash test_functionality.sh
+	#
+.PHONY: all clean format tester

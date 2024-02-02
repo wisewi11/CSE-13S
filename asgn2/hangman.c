@@ -4,22 +4,22 @@ int main(int argc, char *argv[]) {
     if (argc == 2) {
         char *secret_word = argv[1];
         if (!validate_secret(secret_word)) {
-            return 1;
+            return 0;
         }
 
-        size_t secret_length = strlen(secret_word);
+        size_t slen = strlen(secret_word);
 
-        char correct_guesses[MAX_LENGTH] = { 0 };
-        char wrong_guesses[MAX_LENGTH] = { 0 };
+        char guesses[MAX_LENGTH] = { 0 };
+        char wrong_guess[MAX_LENGTH] = { 0 };
 
-        int num_wrong_guesses = 0;
+        int num_wrong = 0;
 
         while (1) {
             // clear screen
             printf(CLEAR_SCREEN);
 
             // print gallow
-            printf("%s\n", arts[num_wrong_guesses]);
+            printf("%s\n", arts[num_wrong]);
 
             // print guess  progress
             printf("\n");
@@ -27,12 +27,12 @@ int main(int argc, char *argv[]) {
 
             int has_missing_letter = 0;
 
-            for (int i = 0; (size_t) i < secret_length; i++) {
+            for (int i = 0; (size_t) i < slen; i++) {
                 char letter = secret_word[i];
                 if (!is_lowercase_letter(letter)) {
                     printf("%c", letter);
                 } else {
-                    if (correct_guesses[(int) letter] > 0) {
+                    if (guesses[(int) letter] > 0) {
                         printf("%c", letter);
                     } else {
                         printf("_");
@@ -47,7 +47,7 @@ int main(int argc, char *argv[]) {
             printf("Eliminated: ");
 
             for (int i = 0; i < MAX_LENGTH; i++) {
-                char letter = wrong_guesses[i];
+                char letter = wrong_guess[i];
                 if (letter > 0) {
                     printf("%c", letter);
                 }
@@ -56,7 +56,7 @@ int main(int argc, char *argv[]) {
             printf("\n\n");
 
             // check if user won or lost
-            if (num_wrong_guesses == LOSING_MISTAKE) {
+            if (num_wrong == LOSING_MISTAKE) {
                 printf("You lose! The secret phrase was: %s\n", secret_word);
                 return 0;
             } else if (!has_missing_letter) {
@@ -67,18 +67,20 @@ int main(int argc, char *argv[]) {
             // user guess letter
             while (1) {
                 char guess = read_letter();
+                int id = (int) guess;
+
                 if (!is_lowercase_letter(guess)) {
                     continue;
                 }
 
                 if (string_contains_character(secret_word, guess)) {
-                    if (correct_guesses[(int) guess] == 0) {
-                        correct_guesses[(int) guess] = guess;
+                    if (guesses[id] == 0) {
+                        guesses[id] = guess;
                         break;
                     }
-                } else if (wrong_guesses[(int) guess] == 0) {
-                    wrong_guesses[(int) guess] = guess;
-                    num_wrong_guesses += 1;
+                } else if (wrong_guess[id] == 0) {
+                    wrong_guess[id] = guess;
+                    num_wrong += 1;
                     break;
                 }
             }
