@@ -5,8 +5,8 @@ bool is_lowercase_letter(char c) {
 }
 
 bool validate_secret(const char *secret) {
-    size_t length = strlen(secret);
-    for (size_t i = 0; i < length; i++) {
+    size_t len = strlen(secret);
+    for (size_t i = 0; i < len; i++) {
         //if (!is_lowercase_letter(secret[i]) && !is_symbol_letter(secret[i])) {
         if (!is_lowercase_letter(secret[i]) && !string_contains_character(punctuation, secret[i])) {
             fprintf(stdout, "invalid character: '%c'\n", secret[i]);
@@ -16,7 +16,7 @@ bool validate_secret(const char *secret) {
             return false;
         }
     }
-    if (length > 256) {
+    if (len > 256) {
         fprintf(stdout, "the secret phrase is over 256 characters\n");
         return false;
     }
