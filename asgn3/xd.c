@@ -28,7 +28,7 @@ int main(int argc, char **argv) {
 
         while (1) {
             // read file content into read buffer
-            if (readBufferRemaining == 0 || counter > -1) {
+            if (readBufferRemaining == 0 && counter > -1) {
                 ssize_t rc = read(fd, readBuffer, sizeof(readBuffer));
                 if (rc == 0) {
                     break; // stop reading until EOF
