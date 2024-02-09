@@ -9,9 +9,7 @@ ref_returncode=$?
 ./xd </tmp/lrc_input > /tmp/my_out 2> /tmp/my_err
 my_returncode=$?
 
-# Do the same with bad_xd
-./bad_xd </tmp/lrc_input > /tmp/my_out2 2> /tmp/my_err2
-my_returncode2=$?
+
 
 # Compare what was printed to stdout
 diff /tmp/ref_out /tmp/my_out
@@ -33,23 +31,6 @@ if [ 0 -ne $my_returncode ] ; then
     exit 1
 fi
 
-# Do the same for bad_xd
-diff /tmp/ref_out /tmp/my_out2
-if [ $? -ne 0 ]; then
-    echo "standard out doesn't match for bad_xd!"
-    exit 1
-fi
-
-diff /tmp/ref_err /tmp/my_err2
-if [ $?  -ne 0 ]; then
-    echo "standard err doesn't match for bad_xd!"
-    exit 1
-fi
-
-if [ 0 -ne $my_returncode2 ] ; then 
-    echo "Return codes don't match for bad_xd!"
-    exit 1
-fi
 
 
 # Everything matches as expected!
