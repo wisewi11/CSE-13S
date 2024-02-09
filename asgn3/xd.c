@@ -49,7 +49,11 @@ int main(int argc, char **argv) {
 
                 for (int i = 0; i < 16; i++) {
                     printf("%02x", writeBuffer[i]);
+<<<<<<< HEAD
+                    if (i % 2 != 0) {
+=======
                     if (i % 2 == 0) {
+>>>>>>> abeb1c22edd8e55324e6a1432f765a789b3596a3
                         printf(" ");
                     }
                 }
@@ -79,7 +83,11 @@ int main(int argc, char **argv) {
 
             for (int i = 0; i < writeBufferOffset; i++) {
                 printf("%02x", writeBuffer[i]);
+<<<<<<< HEAD
+                if (i % 2 != 0) {
+=======
                 if (i % 2 == 0) {
+>>>>>>> abeb1c22edd8e55324e6a1432f765a789b3596a3
                     printf(" ");
                     ;
                 }
@@ -87,7 +95,11 @@ int main(int argc, char **argv) {
 
             for (int i = 0; i < 16 - writeBufferOffset; i++) {
                 if (i % 2 == 0) {
+<<<<<<< HEAD
+                    printf("  ");
+=======
                     printf(" ");
+>>>>>>> abeb1c22edd8e55324e6a1432f765a789b3596a3
                 } else {
                     printf(" ");
                 }
