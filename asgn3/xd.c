@@ -51,7 +51,7 @@ int main(int argc, char **argv) {
                 // print pairs of hex
                 for (int i = 0; i < 16; i++) {
                     printf("%02x", write_buffer[i]);
-                    if (i % 2 != 0) {
+                    if (i % 2 == 0) {
                         printf(" ");
                     }
                 }
@@ -85,7 +85,7 @@ int main(int argc, char **argv) {
 
             for (int i = 0; i < write_buffer_offset; i++) {
                 printf("%02x", write_buffer[i]);
-                if (i % 2 != 0) {
+                if (i % 2 == 0) {
                     printf(" ");
                 }
             }
