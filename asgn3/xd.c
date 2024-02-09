@@ -17,40 +17,40 @@ int main(int argc, char **argv) {
             return 1; // return non 0 for error, invalid file name or permission
         }
 
-        uint8_t read_buffer[16];
-        int read_buffer_offset = 0;
-        int read_buffer_remaining = 0;
+        uint8_t readBuffer[16];
+        int readBufferOffset = 0;
+        int readBufferRemaining = 0;
 
-        unsigned char write_buffer[16];
-        int write_buffer_offset = 0;
-        int write_row_offset = 0;
+        unsigned char writeBuffer[16];
+        int writeBufferOffset = 0;
+        int writeRowOffset = 0;
 
         while (1) {
             // read file content into read buffer
-            if (read_buffer_remaining == 0) {
-                ssize_t rc = read(fd, read_buffer, sizeof(read_buffer));
+            if (readBufferRemaining == 0) {
+                ssize_t rc = read(fd, readBuffer, sizeof(readBuffer));
                 if (rc == 0) {
                     break; // stop reading until EOF
                 }
 
-                read_buffer_remaining = (int) rc;
-                read_buffer_offset = 0;
+                readBufferRemaining = (int) rc;
+                readBufferOffset = 0;
             }
 
             // extract character and iterate read buffer
-            unsigned char c = (unsigned char) read_buffer[read_buffer_offset];
+            unsigned char c = (unsigned char) readBuffer[readBufferOffset];
 
-            read_buffer_offset += 1;
-            read_buffer_remaining -= 1;
+            readBufferOffset += 1;
+            readBufferRemaining -= 1;
 
             // save character into write buffer, output if full
-            if (write_buffer_offset == 16) {
+            if (writeBufferOffset == 16) {
                 // print row header
-                printf("%08x: ", write_row_offset);
+                printf("%08x: ", writeRowOffset);
 
                 // print pairs of hex
                 for (int i = 0; i < 16; i++) {
-                    printf("%02x", write_buffer[i]);
+                    printf("%02x", writeBuffer[i]);
                     if (i % 2 != 0) {
                         printf(" ");
                     }
@@ -61,7 +61,7 @@ int main(int argc, char **argv) {
 
                 // print character sequence
                 for (int i = 0; i < 16; i++) {
-                    unsigned char c = write_buffer[i];
+                    unsigned char c = writeBuffer[i];
                     if (c < 32 || c > 126) { // replace any invalid character with a dot
                         c = '.';
                     }
@@ -71,26 +71,26 @@ int main(int argc, char **argv) {
 
                 printf("\n");
 
-                write_row_offset += 16;
-                write_buffer_offset = 0;
+                writeRowOffset += 16;
+                writeBufferOffset = 0;
             }
 
-            write_buffer[write_buffer_offset] = c;
-            write_buffer_offset += 1;
+            writeBuffer[writeBufferOffset] = c;
+            writeBufferOffset += 1;
         }
 
         // output remaining write buffer
-        if (write_row_offset > 0 || write_buffer_offset > 0) {
-            printf("%08x: ", write_row_offset);
+        if (writeRowOffset > 0 || writeBufferOffset > 0) {
+            printf("%08x: ", writeRowOffset);
 
-            for (int i = 0; i < write_buffer_offset; i++) {
-                printf("%02x", write_buffer[i]);
+            for (int i = 0; i < writeBufferOffset; i++) {
+                printf("%02x", writeBuffer[i]);
                 if (i % 2 != 0) {
                     printf(" ");
                 }
             }
 
-            for (int i = 0; i < 16 - write_buffer_offset; i++) {
+            for (int i = 0; i < 16 - writeBufferOffset; i++) {
                 if (i % 2 == 0) {
                     printf("   ");
                 } else {
@@ -100,8 +100,8 @@ int main(int argc, char **argv) {
 
             printf(" ");
 
-            for (int i = 0; i < write_buffer_offset; i++) {
-                unsigned char c = write_buffer[i];
+            for (int i = 0; i < writeBufferOffset; i++) {
+                unsigned char c = writeBuffer[i];
                 if (c < 32 || c > 126) {
                     c = '.';
                 }
