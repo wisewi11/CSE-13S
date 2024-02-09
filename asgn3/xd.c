@@ -25,11 +25,11 @@ int main(int argc, char **argv) {
         int writeBufferOffset = 0;
         int writeRowOffset = 0;
 
-	int counter = 0;
+	
 
         while (1) {
             // read file content into read buffer
-            if (readBufferRemaining == 0 || counter == 0) {
+            if (readBufferRemaining == 0) {
                 ssize_t rc = read(fd, readBuffer, sizeof(readBuffer));
                 if (rc == 0) {
                     break; // stop reading until EOF
@@ -37,7 +37,7 @@ int main(int argc, char **argv) {
 
                 readBufferRemaining = (int) rc;
                 readBufferOffset = 0;
-		counter = 0;
+		
             }
 
             // extract character and iterate read buffer
@@ -82,9 +82,9 @@ int main(int argc, char **argv) {
             writeBufferOffset += 1;
         }
 
-        int remainingBuffer = 0;
+     
 
-        if (writeRowOffset > 0 || writeBufferOffset > 0 || remainingBuffer == 0) {
+        if (writeRowOffset > 0 || writeBufferOffset > 0) {
             printf("%08x: ", writeRowOffset);
 
             for (int i = 0; i < writeBufferOffset; i++) {
