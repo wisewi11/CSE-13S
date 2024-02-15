@@ -3,17 +3,21 @@ CFLAGS = -Werror -Wall -Wextra -Wconversion -Wdouble-promotion -Wstrict-prototyp
 LFLAGS = -lm
 
 
-all: calc
+all: calc test
 
 
 calc: calc.o stack.o mathlib.o operators.o
 	$(CC) $^ $(LFLAGS) -o $@
 
+test: tests.o stack.o mathlib.o operators.o
+	$(CC) $^ $(LFLAGS) -o $@
+
+
 %.o: %.c
 	$(CC) $(CFLAGS) -c $<
 
 clean:
-	rm -rf calc *.o
+	rm -rf test calc *.o
 
 format:
 	clang-format -i -style=file *.[ch]

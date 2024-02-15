@@ -9,8 +9,8 @@ int main() {
     double num1 = 1.0;
     double num2 = 2.0;
 
-    stack_push(1.0);
-    stack_push(2.0);
+    stack_push(num2);
+    stack_push(num1);
     printf("Stack pushed successfully\n");
 
     apply_binary_operator(operator_sub);
