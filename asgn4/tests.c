@@ -1,5 +1,6 @@
 #include "operators.h"
 #include "stack.h"
+
 #include <assert.h>
 #include <math.h>
 #include <stdio.h>
@@ -8,27 +9,27 @@ int main() {
     double num1 = 1.0;
     double num2 = 2.0;
 
-    stack_push(1.0); 
-    stack_push(2.0); 
+    stack_push(1.0);
+    stack_push(2.0);
     printf("Stack pushed successfully\n");
 
-    apply_binary_operator(operator_sub); 
+    apply_binary_operator(operator_sub);
 
     double result;
-    stack_peek(&result); 
+    stack_peek(&result);
     printf("Stack peek test successful\n");
 
     assert(result == num1);
     printf("Subtraction successful\n");
 
-    stack_pop(&result); 
-    assert(!stack_peek(&result)); 
+    stack_pop(&result);
+    assert(!stack_peek(&result));
     printf("Stack pop test successful\n");
 
-    assert(Sqrt(9.0) == 3.0); 
+    assert(Sqrt(9.0) == 3.0);
     printf("Square root test successful\n");
 
-    assert(Abs(2.0) == 2.0); 
+    assert(Abs(2.0) == 2.0);
     assert(Abs(-7.0) == 7.0);
     printf("Abs test successful\n");
 
