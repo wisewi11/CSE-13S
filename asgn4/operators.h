@@ -10,13 +10,31 @@ typedef double (*binary_operator_fn)(double lhs, double rhs);
 
 typedef double (*unary_operator_fn)(double x);
 
-double operator_add(double lhs, double rhs);
+double operator_add(double lhs, double rhs){
 
-double operator_sub(double lhs, double rhs);
+	double answer = lhs + rhs;
 
-double operator_mul(double lhs, double rhs);
+	return answer;
 
-double operator_div(double lhs, double rhs);
+}
+
+double operator_sub(double lhs, double rhs){
+
+	double answer = lhs - rhs;
+
+	return answer;
+
+double operator_mul(double lhs, double rhs){
+
+	double answer = lhs * rhs;
+
+	return answer;
+
+double operator_div(double lhs, double rhs){
+
+	double answer = lhs / rhs;
+
+	return answer;	
 
 static const binary_operator_fn binary_operators[256] = {
     ['+'] = operator_add,
