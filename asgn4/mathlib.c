@@ -2,7 +2,6 @@
 
 #include <math.h>
 
-
 double Abs(double x) {
     if (x > 0) {
         return x;
@@ -21,7 +20,7 @@ double Sqrt(double x) {
 
     while (Abs(t1 - t2) > EPSILON) {
         t1 = t2;
-        t2 = 0.5 (t1 + (x / t1));
+        t2 = 0.5 * (t1 + (x / t1));
     }
 
     return t2;

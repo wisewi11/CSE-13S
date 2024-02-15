@@ -21,11 +21,11 @@ bool stack_peek(double *item) {
         return false;
     }
 
-    item = stack[stack_size - 1];
+    *item = stack[stack_size - 1];
     return true;
 }
 
-bool stack_pop(doubleitem) {
+bool stack_pop(double *item) {
     if (stack_size == 0) {
         return false;
     }

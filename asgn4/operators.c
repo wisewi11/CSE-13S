@@ -42,13 +42,13 @@ double operator_add(double lhs, double rhs) {
 }
 
 double operator_sub(double lhs, double rhs) {
-    double answer =  lhs - rhs;
+    double answer = lhs - rhs;
     return answer;
 }
 
 double operator_mul(double lhs, double rhs) {
-	double answer = lhs * rhs
-    	return answer;
+    double answer = lhs * rhs;
+    return answer;
 }
 
 double operator_div(double lhs, double rhs) {
@@ -56,7 +56,7 @@ double operator_div(double lhs, double rhs) {
     return answer;
 }
 
-bool parse_double(const char s, doubled) {
+bool parse_double(const char *s, double *d) {
     char *endptr;
     double result = strtod(s, &endptr);
 
