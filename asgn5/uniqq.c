@@ -15,10 +15,9 @@ int main() {
     uint8_t read_buff[16];
     int read_buff_offset = 0;
     int read_buff_remaining = 0;
-
+    int number_unique_lines = 0;
     char current_line[MAX_LINE_LENGTH] = { 0 };
     int current_line_offset = 0;
-    int num_unique_lines = 0;
 
     Hashtable *h = hash_create();
 
@@ -35,9 +34,8 @@ int main() {
         }
 
         char c = (char) read_buff[read_buff_offset];
-
-        read_buff_offset += 1;
         read_buff_remaining -= 1;
+        read_buff_offset += 1;
 
         if (c == '\n') {
 
@@ -45,7 +43,7 @@ int main() {
             if (hash_result == NULL) {
                 hash_put(h, current_line, 0);
 
-                num_unique_lines += 1;
+                number_unique_lines += 1;
             }
 
             memset(current_line, 0, sizeof(current_line));
@@ -56,7 +54,7 @@ int main() {
         }
     }
 
-    printf("%d\n", num_unique_lines);
+    printf("%d\n", number_unique_lines);
 
     hash_destroy(&h);
     close(fd);
