@@ -12,9 +12,9 @@ int main() {
 
     int fd = 0;
 
-    uint8_t read_buffer[16];
-    int read_buffer_offset = 0;
-    int read_buffer_remaining = 0;
+    uint8_t read_buff[16];
+    int read_buff_offset = 0;
+    int read_buff_remaining = 0;
 
     char current_line[MAX_LINE_LENGTH] = { 0 };
     int current_line_offset = 0;
@@ -24,20 +24,20 @@ int main() {
 
     while (1) {
 
-        if (read_buffer_remaining == 0) {
-            ssize_t rc = read(fd, read_buffer, sizeof(read_buffer));
+        if (read_buff_remaining == 0) {
+            ssize_t rc = read(fd, read_buff, sizeof(read_buff));
             if (rc == 0) {
                 break;
             }
 
-            read_buffer_remaining = (int) rc;
-            read_buffer_offset = 0;
+            read_buff_remaining = (int) rc;
+            read_buff_offset = 0;
         }
 
-        char c = (char) read_buffer[read_buffer_offset];
+        char c = (char) read_buff[read_buff_offset];
 
-        read_buffer_offset += 1;
-        read_buffer_remaining -= 1;
+        read_buff_offset += 1;
+        read_buff_remaining -= 1;
 
         if (c == '\n') {
 
