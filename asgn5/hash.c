@@ -1,0 +1,90 @@
+
+
+#include "hash.h"
+#include "badhash.h"
+#include <stdbool.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+Hashtable *has_create(void) {
+	Hastable *h =  (Hashtable *)malloc(sizeof(Hashtable));
+	if (h== NULL){
+		return NULL;
+	}
+
+	for (int i = 0; i< HASH_BUCKET_SIZE; i++){
+		h->ll[i] = list_create();
+	}
+
+	return h;
+}
+
+
+bool hash_put(Hashtable  *h, char *key, int val){
+
+
+	item i;
+	i.id = val;
+	strcpy(i.key, key);
+
+	size_t hash_index = hash(key);
+	int index = hash_index % HASH_BUCKET_SIZE;
+
+	LL *l = h->ll[index];
+	if (l){
+
+		item *slot = list_find(l, camp, &i);
+	       if (slot){
+	       slot->id = val;
+		} else {
+			list_add(l, &i);
+		}
+
+		return true;
+ 	} else{
+	return false;
+	}
+
+}	
+
+
+int *hash_get(Hashtable *h, char *key){
+	item i;
+	strcpy(i.key, key);
+
+
+	size_t hash_index = hash(key);
+	int index = hash_index % HASH_BUCKET_SIZE;
+
+	LL *l = h->ll[index];
+	if (l){
+		item *slot = list_find(l, cmp, &i);
+		if (slot){
+			return &(slot->id);
+		}
+	}
+
+	return NULL;
+}
+
+void hash_destroy(Hashtable **h){
+	if (*h){
+		for (int i = 0; i < HASH_BUCKET_SIZE;i++){
+			if ((*h)->ll[i]){
+				list_destroy(&((*h)->ll[i]));
+			}
+		}
+
+		free(*h);
+		*h = NULL;
+
+	}
+}
+
+
+
+
+
+
+
