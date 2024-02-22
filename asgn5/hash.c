@@ -9,7 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-Hashtable *has_create(void) {
+Hashtable *hash_create(void) {
     Hashtable *h = (Hashtable *) malloc(sizeof(Hashtable));
     if (h == NULL) {
         return NULL;

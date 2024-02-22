@@ -34,7 +34,7 @@ int main() {
             read_buffer_offset = 0;
         }
 
-        char c = (char) read_buffer[read_buffeer_offset];
+        char c = (char) read_buffer[read_buffer_offset];
 
         read_buffer_offset += 1;
         read_buffer_remaining -= 1;
