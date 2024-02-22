@@ -47,11 +47,11 @@ item *list_find(LL *l, bool (*cmp)(item *, item *), item *i) {
 void list_remove(LL *l, bool (*cmp)(item *, item *), item *i) {
 
     Node *n = l->head;
-    Node *np = NULL;
+    Node *ns = NULL;
     while (n != NULL) {
         if (cmp(&n->data, i)) {
-            if (np) {
-                np->next = n->next;
+            if (ns) {
+                ns->next = n->next;
             }
 
             if (n == l->head) {
@@ -61,7 +61,7 @@ void list_remove(LL *l, bool (*cmp)(item *, item *), item *i) {
             free(n);
             break;
         }
-        np = n;
+        ns = n;
         n = n->next;
     }
 }
@@ -70,11 +70,11 @@ void list_destroy(LL **l) {
 
     if (*l) {
         Node *n = (*l)->head;
-        Node *nn = NULL;
+        Node *nod = NULL;
         while (n != NULL) {
-            nn = n->next;
+            nod = n->next;
             free(n);
-            n = nn;
+            n = nod;
         }
 
         free(*l);
