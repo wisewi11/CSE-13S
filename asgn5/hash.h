@@ -2,7 +2,7 @@
 
 #define _HASH
 
-#define HASH_BUCKET_SIZE 2000
+#define HASH_BUCKET_SIZE 1500
 
 #include "ll.h"
 

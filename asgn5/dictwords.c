@@ -32,24 +32,24 @@ LL *listwords(void) {
 }
 
 void *abstractwords(int iters, void *ds, void (*dsdo)(void *, char *, int)) {
-    ssize_t read;
+    ssize_t readLine;
     char *line = NULL;
     size_t len = 0;
     int i = 0;
 
     for (int times = 0; times < iters; times++) {
-        FILE *fp = fopen("/usr/share/dict/words", "r");
-        if (fp == NULL) {
-            perror("no dictionary file\n");
+        FILE *fl = fopen("/usr/share/dict/words", "r");
+        if (fl == NULL) {
+            perror("no dict file\n");
             return NULL;
         }
 
-        while ((read = getline(&line, &len, fp)) != -1) {
-            line[read - 1] = '\0';
+        while ((readLine = getline(&line, &len, fl)) != -1) {
+            line[readLine - 1] = '\0';
             dsdo(ds, line, i);
             i++;
         }
-        fclose(fp);
+        fclose(fl);
     }
     return ds;
 }

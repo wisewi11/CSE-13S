@@ -28,8 +28,8 @@ bool hash_put(Hashtable *h, char *key, int val) {
     i.id = val;
     strcpy(i.key, key);
 
-    size_t hash_index = hash(key);
-    int index = hash_index % HASH_BUCKET_SIZE;
+    size_t hash_index_num = hash(key);
+    int index = hash_index_num % HASH_BUCKET_SIZE;
 
     LL *l = h->ll[index];
     if (l) {
@@ -51,9 +51,8 @@ int *hash_get(Hashtable *h, char *key) {
     item i;
     strcpy(i.key, key);
 
-    size_t hash_index = hash(key);
-    int index = hash_index % HASH_BUCKET_SIZE;
-
+    size_t hash_index_num = hash(key);
+    int index = hash_index_num % HASH_BUCKET_SIZE;
     LL *l = h->ll[index];
     if (l) {
         item *slot = list_find(l, cmp, &i);
