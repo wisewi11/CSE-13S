@@ -34,9 +34,9 @@ bool hash_put(Hashtable *h, char *key, int val) {
     LL *l = h->ll[index];
     if (l) {
 
-        item *slot = list_find(l, cmp, &i);
-        if (slot) {
-            slot->id = val;
+        item *space = list_find(l, cmp, &i);
+        if (space) {
+            space->id = val;
         } else {
             list_add(l, &i);
         }
@@ -55,9 +55,9 @@ int *hash_get(Hashtable *h, char *key) {
     int index = hash_index_num % HASH_BUCKET_SIZE;
     LL *l = h->ll[index];
     if (l) {
-        item *slot = list_find(l, cmp, &i);
-        if (slot) {
-            return &(slot->id);
+        item *space = list_find(l, cmp, &i);
+        if (space) {
+            return &(space->id);
         }
     }
 
@@ -69,6 +69,8 @@ void hash_destroy(Hashtable **h) {
         for (int i = 0; i < HASH_BUCKET_SIZE; i++) {
             if ((*h)->ll[i]) {
                 list_destroy(&((*h)->ll[i]));
+            } else {
+                continue;
             }
         }
 
