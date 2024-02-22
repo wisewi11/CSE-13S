@@ -2,13 +2,14 @@
 
 #define _HASH 
 
+#define HASH_BUCKET_SIZE 2000
+
 #include "ll.h"
 
 typedef struct Hashtable Hashtable;
 
 struct Hashtable {
-	// your datastructure here; this is just a placeholder
-	int h;
+	LL *ll[HASH_BUCKET_SIZE];
 };
 
 Hashtable * hash_create(void);
