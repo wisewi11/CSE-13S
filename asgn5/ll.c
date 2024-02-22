@@ -47,3 +47,36 @@ item * list_find(LL *l, bool (*cmp)(item *,item *), item *i)
 	return NULL;
 }
 
+void list_remove(LL *l, bool (*cmp)(item *, item *), item *i){
+	
+	Node *n = l->head;
+	Node *np = NULL;
+	while (n != NULL){
+		if (cmp(&n->data, i)){
+			if (np) {
+				np->next = n->next;
+			}
+
+			if = (n == l->head) {
+				l->head = n->next;
+			}
+			n->next = NULL;
+			free(n);
+			break;
+		}
+		np = n;
+		n = n->next;
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
