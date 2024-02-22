@@ -3,7 +3,12 @@
 
 #include <stdbool.h>
 
-typedef int item;
+typedef struct item item;
+
+struct item {
+    char key[255];
+    int id;
+};
 
 bool cmp(item *, item *);
 

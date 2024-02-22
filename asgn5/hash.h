@@ -1,6 +1,6 @@
 #ifndef _HASH
 
-#define _HASH 
+#define _HASH
 
 #define HASH_BUCKET_SIZE 2000
 
@@ -9,14 +9,14 @@
 typedef struct Hashtable Hashtable;
 
 struct Hashtable {
-	LL *ll[HASH_BUCKET_SIZE];
+    LL *ll[HASH_BUCKET_SIZE];
 };
 
-Hashtable * hash_create(void);
+Hashtable *hash_create(void);
 
 bool hash_put(Hashtable *, char *key, int val);
 
-int * hash_get(Hashtable *, char *key);
+int *hash_get(Hashtable *, char *key);
 
 void hash_destroy(Hashtable **);
 
