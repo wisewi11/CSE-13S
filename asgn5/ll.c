@@ -57,7 +57,7 @@ void list_remove(LL *l, bool (*cmp)(item *, item *), item *i){
 				np->next = n->next;
 			}
 
-			if = (n == l->head) {
+			if (n == l->head) {
 				l->head = n->next;
 			}
 			n->next = NULL;
@@ -69,6 +69,21 @@ void list_remove(LL *l, bool (*cmp)(item *, item *), item *i){
 	}
 }
 
+void list_destroy(LL **l){
+
+	if (*l){
+		Node *n = (*l)->head;
+		Node *nn = NULL;
+		while (n != NULL) {
+			nn = n->next;
+			free(n);
+			n=nn;
+		}
+
+		free(*l);
+		*l = NULL;
+	}
+}
 
 
 
