@@ -108,4 +108,3 @@ const char *graph_get_vertex_name(const Graph *g, uint32_t v) {
 }
 
 */
-
