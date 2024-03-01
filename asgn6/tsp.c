@@ -14,27 +14,25 @@ void dfs(Path *current, Path *shortest, Graph *g, uint32_t v, FILE *ofile) {
     Path *p = current;
     path_add(p, v, g);
 
-    if (path_vertices(p) == graph_vertices(g)) {
-        if (graph_get_weight(g, v, START_VERTEX) != 0) {
-            path_add(p, START_VERTEX, g);
-            if (path_distance(p) < path_distance(shortest) || path_vertices(shortest) == 0) {
-                path_copy(shortest, p);
-                return;
-            }
+    if (path_vertices(p) == graph_vertices(g) && graph_get_weight(g, v, START_VERTEX) != 0) {
+        path_add(p, START_VERTEX, g);
+        if (path_distance(p) < path_distance(shortest) || path_vertices(shortest) == 0) {
+            path_copy(shortest, p);
+            return;
         }
     }
 
     for (uint32_t i = 0; i < graph_vertices(g); i++) {
-        if (graph_visited(g, i) == false) {
-            if (graph_get_weight(g, v, i) != 0) {
-                dfs(current, shortest, g, i, ofile);
-            }
+        if (!graph_visited(g, i) && graph_get_weight(g, v, i)) {
+            dfs(current, shortest, g, i, ofile);
         }
     }
 
     graph_unvisit_vertex(g, v);
     path_remove(p, g);
 }
+
+
 
 int main(int argc, char **argv) {
     FILE *infile = stdin;
