@@ -41,7 +41,6 @@ void graph_free(Graph **gp) {
         free(g->weights);
         free(g->names);
         free(g->visited);
-
         free(g);
     }
 
@@ -98,10 +97,15 @@ const char *graph_get_vertex_name(const Graph *g, uint32_t v) {
     return g->names[v];
 }
 
-void graph_print(const Graph *g) {
+/*
+ *
+ * void graph_print(const Graph *g) {
     for (uint32_t i = 0; i < g->vertices; i++) {
         for (uint32_t j = 0; j < g->vertices; j++) {
             printf("Start: %s, End: %s, Weight: %u", g->names[i], g->names[j], g->weights[i][j]);
         }
     }
 }
+
+*/
+
