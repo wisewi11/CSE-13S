@@ -21,10 +21,13 @@ Path *path_create(uint32_t capacity) {
 }
 
 void path_free(Path **pp) {
-    if (pp != NULL && *pp != NULL) {
-        Stack *temp_stack = (*pp)->vertices;
-        stack_free(&temp_stack);
-        free(*pp);
+    if (pp != NULL) {
+        if (*pp != NULL) {
+
+            Stack *temp_stack = (*pp)->vertices;
+            stack_free(&temp_stack);
+            free(*pp);
+        }
     }
     if (pp != NULL) {
         *pp = NULL;
