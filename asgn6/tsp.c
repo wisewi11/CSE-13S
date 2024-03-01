@@ -85,7 +85,6 @@ int main(int argc, char **argv) {
         }
     }
 
-    printf("run file\n");
     fscanf(infile, "%u", &num_vertices);
     fgetc(infile);
 
