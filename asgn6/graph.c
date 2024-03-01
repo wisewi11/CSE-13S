@@ -58,7 +58,7 @@ void graph_add_edge(Graph *g, uint32_t start, uint32_t end, uint32_t weight) {
     if (start < g->vertices && end < g->vertices) {
         g->weights[start][end] = weight;
 
-        if (!g->directed) {
+        if (g->directed == false) {
             g->weights[end][start] = weight;
         }
     }
