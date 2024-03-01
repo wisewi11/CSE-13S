@@ -35,10 +35,14 @@ void dfs(Path *current, Path *shortest, Graph *g, uint32_t v, FILE *ofile) {
 int main(int argc, char **argv) {
     FILE *infile = stdin;
     FILE *outfile = stdout;
+    bool directed = false;
 
     int opt;
-    bool directed = false;
-    uint32_t num_vertices, num_edges, start, end, weight;
+    uint32_t num_vertices;
+    uint32_t num_edges;
+    uint32_t start;
+    uint32_t end;
+    uint32_t weight;
 
     while ((opt = getopt(argc, argv, "i:o:dh")) != -1) {
         switch (opt) {

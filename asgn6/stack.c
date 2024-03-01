@@ -19,13 +19,15 @@ Stack *stack_create(uint32_t capacity) {
 }
 
 void stack_free(Stack **sp) {
-    if (sp != NULL && *sp != NULL) {
-        if ((*sp)->items) {
-            free((*sp)->items);
-            (*sp)->items = NULL;
-        }
+    if (sp != NULL) {
+        if (*sp != NULL) {
+            if ((*sp)->items) {
+                free((*sp)->items);
+                (*sp)->items = NULL;
+            }
 
-        free(*sp);
+            free(*sp);
+        }
     }
 
     if (sp != NULL) {
