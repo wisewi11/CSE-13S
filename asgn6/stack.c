@@ -100,4 +100,3 @@ void stack_print(const Stack *s, FILE *f, char *cities[]) {
         fprintf(f, "%s\n", cities[s->items[i]]);
     }
 }
-

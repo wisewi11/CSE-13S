@@ -22,7 +22,6 @@ void dfs(Path *current, Path *shortest, Graph *g, uint32_t v, FILE *ofile) {
                 return;
             }
         }
-
     }
 
     for (uint32_t i = 0; i < graph_vertices(g); i++) {
@@ -37,103 +36,12 @@ void dfs(Path *current, Path *shortest, Graph *g, uint32_t v, FILE *ofile) {
     path_remove(p, g);
 }
 
-/*
-bool all_vertices_visited(bool *v, const Graph *g) {
-    for (uint32_t i = 0; i < graph_vertices(g);i++) {
-	if (v[i] == false) {
-	   return false;
-	}
-    }
-    return true;
-} 
-void dfs(uint32_t v1, bool *visited, Path **all_paths, 
-        uint32_t v_index, uint32_t *p_index, FILE *ofile, Graph *g) {
-    // Add the current vertex to the 
-    
-    Path *path=all_paths[*p_index];
-	
-    // add v1 as visited
-    visited[v1] = true;
-	fprintf(ofile, "adding vertex %d to path at index %d in all_paths\n", v1, *p_index);
-    path_add(path, v1, g);
-    v_index++;
-
-    // path_print(path, ofile, g);
-
-    // if all vertices are visited and the last verice has a path to the start (the first vertex in the path)
-    if (all_vertices_visited(visited, g) == true) {
-		if (graph_get_weight(g, v1, START_VERTEX) != 0) { // using START_VERTEX is a kluge
-			path_add(path, START_VERTEX, g); // add the first vertex to the end of the path
-		}
-
-		fprintf(ofile, "Found %d path\n", *p_index);
-        path_print(path, ofile, g);
-        *p_index += 1;
-		all_paths[*p_index] = path_create(graph_vertices(g));
-	
-		fprintf(ofile, "Indexes  output %d\n", *p_index);
-   		// return - since the path is captured in all_paths
-        return;
-    }
-    else { // current vertex is not the end
-        // recurse for all edges of v1
-        for (uint32_t i = 0; i < graph_vertices(g); i++) {
-            if (graph_get_weight(g, v1, i) != 0) {
-				fprintf(ofile, "start %d end %d Weight is not zero visited %d\n", v1, i,  visited[i]);
-                if (visited[i] == false)  { // i vertex is not visited then recurse
-					fprintf(ofile, "Calling dfs on vertex %d\n", i);
-					
-                    dfs(i, visited, all_paths, v_index, p_index, ofile, g);
-                }
-
-            }
-        }
-    }
-    // remove current vertex from path
-	fprintf(ofile, "remove v1 %d from path\n", v1);
-    path_remove(path, g);
-    visited[v1] = false;
-	// finished one path - considering the next
-	// copy the existing path to the all_paths
-	*p_index += 1;
-	fprintf(ofile, "copy path to new %d\n", *p_index);
-	path_copy(all_paths[*p_index], all_paths[*p_index -1]);
-	
-	
-    return;
-}
-
-void get_all_paths(uint32_t start_vertex, Path **all_paths, uint32_t *max_index, FILE *ofile, Graph *g) {
-    //initialize all_paths to 0s
-    uint32_t first_path = 0, path_index = 0, v_index = 0, num_vertices = graph_vertices(g); // indicates no paths
-    bool visited[num_vertices];
-
-	printf("in get_all_paths start \n");
-    for (uint32_t i = 0; i < num_vertices; i++) {
-        visited[i] = false;
-    }
-    // create the placeholder for first path
-    all_paths[first_path] = path_create(num_vertices);
-    
-    dfs(start_vertex, visited, all_paths, v_index, &path_index, ofile, g);
-	fprintf(ofile, "Path index update %d\n", path_index);
-	*max_index = path_index;
-    // print all the paths
-	fprintf(ofile,"End of get_all_paths - Max index %lu\n", (unsigned long) *max_index);
-	path_print(all_paths[*max_index], ofile, g);
- 	for (uint32_t i = 0; i <= *max_index; i++) {
-		path_print(all_paths[i], ofile, g);
-	}   
-}
-*/
-
 int main(int argc, char **argv) {
     FILE *infile = stdin;
     FILE *outfile = stdout;
 
     int opt;
-    bool directed
-        = false; // Flag to see if cmdline calls for directed graphs and if so sets it to true
+    bool directed = false;
     uint32_t num_vertices, num_edges, start, end, weight;
 
     while ((opt = getopt(argc, argv, "i:o:dh")) != -1) {
@@ -177,16 +85,11 @@ int main(int argc, char **argv) {
         }
     }
 
-    // Read the number of vertices
     fscanf(infile, "%u", &num_vertices);
-    fgetc(
-        infile); // For vertex names, it takes the newline in so that fgets() can take the next string instead of that newline character
-    //fprintf(outfile, "input numbers of vertices %d%c", num_vertices, c);
+    fgetc(infile);
 
-    // Create the graph
     Graph *g = graph_create(num_vertices, directed);
 
-    // Make sure each vertex is unvistied before going through each one
     for (uint32_t i = 0; i < num_vertices; i++) {
         graph_unvisit_vertex(g, i);
     }
@@ -194,7 +97,6 @@ int main(int argc, char **argv) {
     for (uint32_t i = 0; i < num_vertices; i++) {
         char name[100];
         if (fgets(name, sizeof(name), infile)) {
-            // Remove the newline character
             name[strcspn(name, "\n")] = '\0';
             graph_add_vertex(g, name, i);
         } else {
@@ -202,42 +104,24 @@ int main(int argc, char **argv) {
         }
     }
 
-    //for (uint32_t i = 0; i < graph_vertices(g); i++) {
-    //fprintf(outfile, "%s\n", graph_get_vertex_name(g, i));
-    //}
-
     fscanf(infile, "%u", &num_edges);
-    fgetc(
-        infile); // Accounts for the newline character that is present after the integer that represents the number of edges
+    fgetc(infile);
 
-    // Add edges into g
     for (uint32_t edge = 0; edge < num_edges; edge++) {
         fscanf(infile, "%u %u %u", &start, &end, &weight);
-        fgetc(infile); // Accounts for the newline character that's present after each edge
+        fgetc(infile);
         graph_add_edge(g, start, end, weight);
-        //if (!directed) {
-        //	graph_add_edge(g,  end, start, weight);
-        //}
-        //printf("\n");
     }
-    //graph_print(g);
-
-    // uint32_t max_index = 0, min_index = INT_MAX;
-    // uint32_t min_weight = INT_MAX;
-    // Path *min_path = NULL;
 
     Path *current_path = path_create(num_vertices + 1);
     Path *min_path = path_create(num_vertices + 1);
-    //uint32_t min_weight = UINT32_MAX;
 
     start = START_VERTEX;
 
     dfs(current_path, min_path, g, start, outfile);
 
-    // Print intro statement
     if (path_distance(min_path) > 0) {
         printf("Alissa starts at:\n");
-        // Path prints
         path_print(min_path, outfile, g);
         fprintf(outfile, "Total Distance: %u\n", path_distance(min_path));
     }
@@ -245,41 +129,8 @@ int main(int argc, char **argv) {
     else {
         fprintf(outfile, "No path found! Alissa is lost!\n");
     }
-    //get_all_paths(start, all_paths, &max_index, outfile, g);
-    // all the possible paths are in all_paths
-    // from all_paths
-    //	find the paths that are Hamiltonian ; i.e all vertices are visited
-    //	for the minimum total_weight in those paths
-    //	print the minimum path
-    //	free the paths which are not Hamiltonian and not minimum path
-    // for (uint32_t i = 0; i <= max_index;i++) {
-    // 	Path *path = all_paths[i];
-    // 	uint32_t curr_distance = path_distance(path);
-
-    // 	path_print(path, outfile, g);
-
-    // 	// check min path only for Hamiltonian
-    // 	if (path_vertices(path) == (graph_vertices(g) + 1)) { // account for the loop back to start vertex
-    // 		// print Hamiltonian path
-    // 		path_print(path, outfile, g);
-    // 		if (curr_distance < min_weight) {
-    // 			min_weight = curr_distance;
-    // 			min_index = i;
-    // 		}
-    // 	}
-    // }
-    // if (min_index != INT_MAX) {
-    // 	min_path = all_paths[min_index];
-    // 	printf("Minimum path for minimum  weight of %d\n", min_weight);
-    // 	path_print(min_path, outfile, g);
-    // } else {
-    // 	printf("No path found! Alissa is lost!\n");
-    // }
-
-    // free all resources path, graph, etc.
     path_free(&current_path);
     path_free(&min_path);
     graph_free(&g);
     return 0;
 }
-

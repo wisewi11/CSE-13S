@@ -65,7 +65,6 @@ uint32_t path_remove(Path *p, const Graph *g) {
 
     return removed_vertex;
 }
-    
 
 void path_copy(Path *dst, const Path *src) {
 
@@ -78,4 +77,3 @@ void path_print(const Path *p, FILE *f, const Graph *g) {
     assert(f != NULL);
     stack_print(p->vertices, f, graph_get_names(g));
 }
-

@@ -65,7 +65,7 @@ uint32_t graph_get_weight(const Graph *g, uint32_t start, uint32_t end) {
     return g->weights[start][end];
 }
 
-void graph_visit_vertex(Graph *g, uint32_t v) { 
+void graph_visit_vertex(Graph *g, uint32_t v) {
     if (v < g->vertices) {
         g->visited[v] = true;
     }
@@ -102,4 +102,3 @@ void graph_print(const Graph *g) {
         }
     }
 }
-
