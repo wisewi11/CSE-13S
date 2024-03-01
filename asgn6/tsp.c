@@ -85,6 +85,7 @@ int main(int argc, char **argv) {
         }
     }
 
+    printf("run file\n");
     fscanf(infile, "%u", &num_vertices);
     fgetc(infile);
 
@@ -129,6 +130,9 @@ int main(int argc, char **argv) {
     else {
         fprintf(outfile, "No path found! Alissa is lost!\n");
     }
+
+    fclose(outfile);
+    fclose(infile);
     path_free(&current_path);
     path_free(&min_path);
     graph_free(&g);

@@ -34,6 +34,9 @@ void graph_free(Graph **gp) {
         for (uint32_t i = 0; i < g->vertices; ++i) {
             free(g->weights[i]);
         }
+        for (uint32_t i = 0; i < g->vertices; ++i) {
+            free(g->names[i]);
+        }
 
         free(g->weights);
         free(g->names);
