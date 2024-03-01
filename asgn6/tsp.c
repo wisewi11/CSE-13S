@@ -1,164 +1,139 @@
 #include "graph.h"
 #include "path.h"
+#include "stack.h"
 #include "vertices.h"
 
+#include <limits.h>
+#include <stdbool.h>
 #include <stdio.h>
-#include <stdlib.h>
+#include <string.h>
 #include <unistd.h>
 
-#define HELP_MESSAGE                                                                               \
-    "Usage: tsp [options]\n"                                                                       \
-    "\n"                                                                                           \
-    "-i infile    Specify the input file path containing the cities and edges\n"                   \
-    "             of a graph. If not specified, the default input should b\n"                      \
-    "             set as stdin\n"                                                                  \
-    "\n"                                                                                           \
-    "-o outfile   Specify the output file path to print to. If not specified,\n"                   \
-    "             the default output should be set as stdout.\n"                                   \
-    "\n"                                                                                           \
-    "-d           Specifies the graph to be directed.\n"                                           \
-    "\n"                                                                                           \
-    "-h           Prints out a help message describing the purpose of the\n"                       \
-    "             graph and the command-line options it accepts, exiting the\n"                    \
-    "             program afterwards.\n"
+void dfs(Path *current, Path *shortest, Graph *g, uint32_t v, FILE *ofile) {
+    graph_visit_vertex(g, v);
+    Path *p = current;
+    path_add(p, v, g);
 
-#define NO_PATH "No path found! Alissa is lost!\n"
-
-void dfs(Path **o_path, Path *path, Graph *g, uint32_t city) {
-    uint32_t num_cities = graph_vertices(g);
-
-    Path *l_path = path_create(num_cities + 1);
-    path_copy(l_path, path);
-    path_add(l_path, city, g);
-
-    graph_visit_vertex(g, city);
-    bool recusive = false;
-
-    // loop through all neighbors
-    for (uint32_t i = 0; i < num_cities; i++) {
-        if (i != city && graph_get_weight(g, city, i) != 0) {
-            if (i == START_VERTEX && path_vertices(l_path) == num_cities) {
-                path_add(l_path, i, g);
-                recusive = true;
-            } else if (!graph_visited(g, i)) {
-                dfs(o_path, l_path, g, i);
+    if (path_vertices(p) == graph_vertices(g)) {
+        if (graph_get_weight(g, v, START_VERTEX) != 0) {
+            path_add(p, START_VERTEX, g);
+            if (path_distance(p) < path_distance(shortest) || path_vertices(shortest) == 0) {
+                path_copy(shortest, p);
+                return;
             }
         }
     }
 
-    graph_unvisit_vertex(g, city);
-
-    if (recusive && (!*o_path || path_distance(*o_path) > path_distance(l_path))) {
-        if (*o_path != NULL)
-            path_free(o_path);
-
-        *o_path = path_create(num_cities + 1);
-        path_copy(*o_path, l_path);
+    for (uint32_t i = 0; i < graph_vertices(g); i++) {
+        if (graph_visited(g, i) == false) {
+            if (graph_get_weight(g, v, i) != 0) {
+                dfs(current, shortest, g, i, ofile);
+            }
+        }
     }
 
-    path_free(&l_path);
+    graph_unvisit_vertex(g, v);
+    path_remove(p, g);
 }
 
 int main(int argc, char **argv) {
-    char *infile_name = NULL;
-    char *outfile_name = NULL;
-
-    bool is_directed_graph = false;
-    bool help = false;
-
-    int opt;
-    while ((opt = getopt(argc, argv, "dhi:o:")) != -1) {
-        switch (opt) {
-        case 'h': help = true; break;
-        case 'i': infile_name = optarg; break;
-        case 'o': outfile_name = optarg; break;
-        case 'd': is_directed_graph = true; break;
-        }
-    }
-
-    if (help) {
-        printf(HELP_MESSAGE);
-        return 0;
-    }
-
     FILE *infile = stdin;
     FILE *outfile = stdout;
 
-    if (infile_name) {
-        infile = fopen(infile_name, "r");
-        if (!infile) {
-            fprintf(stderr, "cant open in file\n");
-            exit(1);
+    int opt;
+    bool directed = false;
+    uint32_t num_vertices, num_edges, start, end, weight;
+
+    while ((opt = getopt(argc, argv, "i:o:dh")) != -1) {
+        switch (opt) {
+        case 'i':
+            infile = fopen(optarg, "r");
+            if (infile != NULL) {
+                break;
+            }
+
+            else {
+                fprintf(stderr, "infile is NULL\n");
+                return 1;
+            }
+        case 'o':
+            outfile = fopen(optarg, "w");
+            if (outfile != NULL) {
+                break;
+            }
+
+            else {
+                fprintf(stderr, "outfile is NULL\n");
+                return 1;
+            }
+        case 'd': directed = true; break;
+        case 'h':
+            printf("Usage: tsp [options]\n\n");
+            printf("-i infile    Specify the input file path containing the cities and edges\n");
+            printf("             of a graph. If not specified, the default input should be\n");
+            printf("             set as stdin.\n\n");
+            printf("-o outfile   Specify the output file path to print to. If not specified,\n");
+            printf("             the default output should be set as stdout.\n\n");
+            printf("-d           Specifies the graph to be directed.\n\n");
+            printf("-h           Prints out a help message describing the purpose of the\n");
+            printf("             graph and the command-line options it accepts, exiting the\n");
+            printf("             program afterwards.\n");
+            return 0;
+        case '?':
+            fprintf(stderr, "tsp:  unknown or poorly formatted option -%c\n", optopt);
+            return 1;
         }
     }
 
-    if (outfile_name) {
-        outfile = fopen(outfile_name, "w");
-        if (!outfile) {
-            fprintf(stderr, "cant open out file\n");
-            exit(1);
+    fscanf(infile, "%u", &num_vertices);
+    fgetc(infile);
+
+    Graph *g = graph_create(num_vertices, directed);
+
+    for (uint32_t i = 0; i < num_vertices; i++) {
+        graph_unvisit_vertex(g, i);
+    }
+
+    for (uint32_t i = 0; i < num_vertices; i++) {
+        char name[100];
+        if (fgets(name, sizeof(name), infile)) {
+            name[strcspn(name, "\n")] = '\0';
+            graph_add_vertex(g, name, i);
+        } else {
+            fprintf(stderr, "ERROR: Vertex name error\n");
         }
     }
 
-    uint32_t num_cities;
-    uint32_t num_edges;
+    fscanf(infile, "%u", &num_edges);
+    fgetc(infile);
 
-    if (fscanf(infile, "%u\n", &num_cities) != 1) {
-        fprintf(stderr, "cannot read num citiies\n");
-        exit(1);
+    for (uint32_t edge = 0; edge < num_edges; edge++) {
+        fscanf(infile, "%u %u %u", &start, &end, &weight);
+        fgetc(infile);
+        graph_add_edge(g, start, end, weight);
     }
 
-    Graph *cities = graph_create(num_cities, is_directed_graph);
+    Path *current_path = path_create(num_vertices + 1);
+    Path *min_path = path_create(num_vertices + 1);
 
-    for (uint32_t i = 0; i < num_cities; i++) {
-        char *name = calloc(50, sizeof(char));
-        if (fscanf(infile, "%[^\n]\n", name) != 1) {
-            fprintf(stderr, "could not read city name\n");
-            exit(1);
-        }
+    start = START_VERTEX;
 
-        graph_add_vertex(cities, name, i);
-        free(name);
+    dfs(current_path, min_path, g, start, outfile);
+
+    if (path_distance(min_path) > 0) {
+        printf("Alissa starts at:\n");
+        path_print(min_path, outfile, g);
+        fprintf(outfile, "Total Distance: %u\n", path_distance(min_path));
     }
 
-    if (fscanf(infile, "%u\n", &num_edges) != 1) {
-        fprintf(stderr, "could not read num edges\n");
-        exit(1);
+    else {
+        fprintf(outfile, "No path found! Alissa is lost!\n");
     }
 
-    for (uint32_t i = 0; i < num_edges; i++) {
-        uint32_t v1;
-        uint32_t v2;
-        uint32_t w;
-
-        if (fscanf(infile, "%u %u %u\n", &v1, &v2, &w) != 3) {
-            fprintf(stderr, "could not read edges\n");
-            exit(1);
-        }
-
-        graph_add_edge(cities, v1, v2, w);
-    }
-
-    Path *path = path_create(num_cities + 1);
-    Path *o_path = NULL;
-
-    dfs(&o_path, path, cities, START_VERTEX);
-
-    if (o_path != NULL) {
-        path_print(o_path, outfile, cities);
-        path_free(&o_path);
-    } else {
-        printf(NO_PATH);
-    }
-
-    path_free(&path);
-    graph_free(&cities);
-
-    if (infile_name)
-        fclose(infile);
-
-    if (outfile_name)
-        fclose(outfile);
-
+    fclose(outfile);
+    fclose(infile);
+    path_free(&current_path);
+    path_free(&min_path);
+    graph_free(&g);
     return 0;
 }
