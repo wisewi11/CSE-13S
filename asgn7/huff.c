@@ -6,7 +6,7 @@
 #include <stdlib.h>
 #include <unistd.h>
 
-#define USAGE_MESSAGE                                                                              \
+#define USAGE                                                                                      \
     "Usage: huff -i infile -o outfile\n"                                                           \
     "       huff -v -i infile -o outfile\n"                                                        \
     "       huff -h\n"
@@ -23,32 +23,32 @@ uint32_t fill_histogram(FILE *fin, uint32_t *histogram) {
     histogram[0x00]++;
     histogram[0xFF]++;
 
-    uint32_t file_size = 0;
+    uint32_t fileSize = 0;
     int byte = fgetc(fin);
 
     while (byte != EOF) {
         histogram[byte]++;
-        file_size++;
+        fileSize++;
         byte = fgetc(fin);
     }
 
-    return file_size;
+    return fileSize;
 }
 
-Node *create_tree(uint32_t *histogram, uint16_t *num_leaves) {
+Node *create_tree(uint32_t *histogram, uint16_t *numLeaves) {
     PriorityQueue *pq = pq_create();
-    uint16_t leaf_count = 0;
+    uint16_t leafCount = 0;
 
     for (uint32_t i = 0; i < 256; i++) {
         if (histogram[i] > 0) {
             Node *node = node_create((uint8_t) i, histogram[i]);
             enqueue(pq, node);
 
-            leaf_count++;
+            leafCount++;
         }
     }
 
-    *num_leaves = leaf_count;
+    *numLeaves = leafCount;
 
     while (!pq_size_is_1(pq)) {
         Node *left = dequeue(pq);
@@ -59,7 +59,7 @@ Node *create_tree(uint32_t *histogram, uint16_t *num_leaves) {
         parent_node->right = right;
 
         enqueue(pq, parent_node);
-        leaf_count++;
+        leafCount++;
     }
 
     Node *last_node = dequeue(pq);
@@ -90,13 +90,13 @@ void huff_write_tree(BitWriter *outbuf, Node *node) {
     }
 }
 
-void huff_compress_file(BitWriter *outbuf, FILE *fin, uint32_t file_size, uint16_t num_leaves,
+void huff_compress_file(BitWriter *outbuf, FILE *fin, uint32_t fileSize, uint16_t numLeaves,
     Node *code_tree, Code *code_table) {
 
     bit_write_uint8(outbuf, 'H');
     bit_write_uint8(outbuf, 'C');
-    bit_write_uint32(outbuf, file_size);
-    bit_write_uint16(outbuf, num_leaves);
+    bit_write_uint32(outbuf, fileSize);
+    bit_write_uint16(outbuf, numLeaves);
 
     huff_write_tree(outbuf, code_tree);
 
@@ -118,46 +118,45 @@ void huff_compress_file(BitWriter *outbuf, FILE *fin, uint32_t file_size, uint16
 int main(int argc, char **argv) {
     int opt;
 
-    bool show_help = false;
-    char *fin_name = NULL;
-    char *fout_name = NULL;
-
+    char *finName = NULL;
+    char *foutName = NULL;
+    bool needHelp = false;
     while ((opt = getopt(argc, argv, "o:i:h")) != -1) {
         switch (opt) {
-        case 'i': fin_name = optarg; break;
-        case 'o': fout_name = optarg; break;
-        case 'h': show_help = true; break;
+        case 'i': finName = optarg; break;
+        case 'o': foutName = optarg; break;
+        case 'h': needHelp = true; break;
         }
     }
 
-    if (show_help) {
-        printf(USAGE_MESSAGE);
+    if (needHelp) {
+        printf(USAGE);
         return 0;
     }
 
     FILE *fin;
 
-    if (fin_name == NULL) {
+    if (finName == NULL) {
         printf("huff:  -i option is required\n");
-        printf(USAGE_MESSAGE);
+        printf(USAGE);
         return 0;
     } else {
-        fin = fopen(fin_name, "r");
+        fin = fopen(finName, "r");
         if (!fin) {
-            printf("huff:  error reading input file %s\n", fin_name);
-            printf(USAGE_MESSAGE);
+            printf("huff:  error reading input file %s\n", finName);
+            printf(USAGE);
             return 1;
         }
     }
 
-    if (fout_name == NULL) {
+    if (foutName == NULL) {
         printf("huff:  -o option is required\n");
-        printf(USAGE_MESSAGE);
+        printf(USAGE);
         fclose(fin);
         return 0;
     }
 
-    BitWriter *bit_writer = bit_write_open(fout_name);
+    BitWriter *bit_writer = bit_write_open(foutName);
     if (!bit_writer) {
         fprintf(stderr, "huff: error opening write file\n");
         fclose(fin);
@@ -165,17 +164,17 @@ int main(int argc, char **argv) {
     }
 
     uint32_t histogram[256];
-    uint16_t num_leaves;
+    uint16_t numLeaves;
 
-    uint32_t file_size = fill_histogram(fin, histogram);
+    uint32_t fileSize = fill_histogram(fin, histogram);
 
-    Node *code_tree = create_tree(histogram, &num_leaves);
+    Node *code_tree = create_tree(histogram, &numLeaves);
     Code code_table[256];
 
     fill_code_table(code_table, code_tree, 0, 0);
 
     fseek(fin, 0, SEEK_SET);
-    huff_compress_file(bit_writer, fin, file_size, num_leaves, code_tree, code_table);
+    huff_compress_file(bit_writer, fin, fileSize, numLeaves, code_tree, code_table);
 
     node_free(&code_tree);
     fclose(fin);
