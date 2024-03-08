@@ -77,45 +77,45 @@ void dehuff_decompress_file(FILE *fout, BitReader *inbuf) {
 int main(int argc, char **argv) {
     int opt;
 
-    bool show_help = false;
-    char *fin_name = NULL;
-    char *fout_name = NULL;
+    bool giveHelp = false;
+    char *finName = NULL;
+    char *foutName = NULL;
 
     while ((opt = getopt(argc, argv, "o:i:h")) != -1) {
         switch (opt) {
-        case 'i': fin_name = optarg; break;
-        case 'o': fout_name = optarg; break;
-        case 'h': show_help = true; break;
+        case 'i': finName = optarg; break;
+        case 'o': foutName = optarg; break;
+        case 'h': giveHelp = true; break;
         }
     }
 
-    if (show_help) {
+    if (giveHelp) {
         printf(USAGE_MESSAGE);
         return 0;
     }
 
     FILE *fout;
 
-    if (fin_name == NULL) {
+    if (finName == NULL) {
         printf("dehuff:  -i option is required\n");
         printf(USAGE_MESSAGE);
         return 0;
     }
 
-    if (fout_name == NULL) {
+    if (foutName == NULL) {
         printf("dehuff:  -o option is required\n");
         printf(USAGE_MESSAGE);
         return 0;
     } else {
-        fout = fopen(fout_name, "w");
+        fout = fopen(foutName, "w");
         if (!fout) {
-            printf("dehuff:  error reading input file %s\n", fout_name);
+            printf("dehuff:  error reading input file %s\n", foutName);
             printf(USAGE_MESSAGE);
             return 1;
         }
     }
 
-    BitReader *bit_reader = bit_read_open(fin_name);
+    BitReader *bit_reader = bit_read_open(finName);
     if (!bit_reader) {
         fprintf(stderr, "dehuff: error opening read file\n");
         fclose(fout);
