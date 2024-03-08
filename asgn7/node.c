@@ -41,8 +41,10 @@ void node_print_node(Node *tree, char ch, int indentation) {
     printf("%*cweight = %d", indentation + 1, ch, tree->weight);
 
     if (tree->left == NULL && tree->right == NULL) {
-        if (' ' <= tree->symbol && tree->symbol <= '~') {
-            printf(", symbol = '%c'", tree->symbol);
+        if (' ' <= tree->symbol) {
+            if (tree->symbol <= '~') {
+                printf(", symbol = '%c'", tree->symbol);
+            }
         } else {
             printf(", symbol = 0x%02x", tree->symbol);
         }
