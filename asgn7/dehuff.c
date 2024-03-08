@@ -21,20 +21,16 @@ typedef struct Code {
 void dehuff_decompress_file(FILE *fout, BitReader *inbuf) {
     Node *stack[64];
     int stackSize = 0;
-
     uint8_t type1 = bit_read_uint8(inbuf);
     uint8_t type2 = bit_read_uint8(inbuf);
-
-    uint32_t file_size = bit_read_uint32(inbuf);
-    uint16_t num_leaves = bit_read_uint16(inbuf);
-
+    uint32_t fileSize = bit_read_uint32(inbuf);
+    uint16_t numLeaves = bit_read_uint16(inbuf);
     assert(type1 == 'H');
     assert(type2 == 'C');
-
     Node *node;
 
-    uint16_t num_nodes = 2 * num_leaves - 1;
-    for (int i = 0; i < num_nodes; i++) {
+    uint16_t numNodes = 2 * numLeaves - 1;
+    for (int i = 0; i < numNodes; i++) {
         uint8_t bit = bit_read_bit(inbuf);
         if (bit) {
             uint8_t symbol = bit_read_uint8(inbuf);
@@ -54,7 +50,7 @@ void dehuff_decompress_file(FILE *fout, BitReader *inbuf) {
     Node *code_tree = stack[stackSize - 1];
     stackSize--;
 
-    for (uint32_t i = 0; i < file_size; i++) {
+    for (uint32_t i = 0; i < fileSize; i++) {
         node = code_tree;
         while (true) {
             uint8_t bit = bit_read_bit(inbuf);
@@ -76,46 +72,45 @@ void dehuff_decompress_file(FILE *fout, BitReader *inbuf) {
 
 int main(int argc, char **argv) {
     int opt;
-
-    bool show_help = false;
-    char *fin_name = NULL;
-    char *fout_name = NULL;
+    bool needHelp = false;
+    char *fin = NULL;
+    char *fout = NULL;
 
     while ((opt = getopt(argc, argv, "o:i:h")) != -1) {
         switch (opt) {
-        case 'i': fin_name = optarg; break;
-        case 'o': fout_name = optarg; break;
-        case 'h': show_help = true; break;
+        case 'i': fin = optarg; break;
+        case 'o': fout = optarg; break;
+        case 'h': needHelp = true; break;
         }
     }
 
-    if (show_help) {
+    if (needHelp) {
         printf(USAGE_MESSAGE);
         return 0;
     }
 
     FILE *fout;
 
-    if (fin_name == NULL) {
+    if (fin == NULL) {
         printf("dehuff:  -i option is required\n");
         printf(USAGE_MESSAGE);
         return 0;
     }
 
-    if (fout_name == NULL) {
+    if (fout == NULL) {
         printf("dehuff:  -o option is required\n");
         printf(USAGE_MESSAGE);
         return 0;
     } else {
-        fout = fopen(fout_name, "w");
+        fout = fopen(fout, "w");
         if (!fout) {
-            printf("dehuff:  error reading input file %s\n", fout_name);
+            printf("dehuff:  error reading input file %s\n", fout);
             printf(USAGE_MESSAGE);
             return 1;
         }
     }
 
-    BitReader *bit_reader = bit_read_open(fin_name);
+    BitReader *bit_reader = bit_read_open(fin);
     if (!bit_reader) {
         fprintf(stderr, "dehuff: error opening read file\n");
         fclose(fout);
@@ -123,7 +118,6 @@ int main(int argc, char **argv) {
     }
 
     dehuff_decompress_file(fout, bit_reader);
-
     fclose(fout);
     bit_read_close(&bit_reader);
 
