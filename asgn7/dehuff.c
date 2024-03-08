@@ -20,7 +20,7 @@ typedef struct Code {
 
 void dehuff_decompress_file(FILE *fout, BitReader *inbuf) {
     Node *stack[64];
-    int stack_size = 0;
+    int stackSize = 0;
 
     uint8_t type1 = bit_read_uint8(inbuf);
     uint8_t type2 = bit_read_uint8(inbuf);
@@ -41,18 +41,18 @@ void dehuff_decompress_file(FILE *fout, BitReader *inbuf) {
             node = node_create(symbol, 0);
         } else {
             node = node_create(0, 0);
-            node->right = stack[stack_size - 1];
-            node->left = stack[stack_size - 2];
+            node->right = stack[stackSize - 1];
+            node->left = stack[stackSize - 2];
 
-            stack_size -= 2;
+            stackSize -= 2;
         }
 
-        stack[stack_size] = node;
-        stack_size++;
+        stack[stackSize] = node;
+        stackSize++;
     }
 
-    Node *code_tree = stack[stack_size - 1];
-    stack_size--;
+    Node *code_tree = stack[stackSize - 1];
+    stackSize--;
 
     for (uint32_t i = 0; i < file_size; i++) {
         node = code_tree;
