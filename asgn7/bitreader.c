@@ -27,8 +27,8 @@ void bit_read_close(BitReader **pbuf) {
     if (*pbuf != NULL) {
         fclose((*pbuf)->underlying_stream);
         free(*pbuf);
-        *pbuf = NULL;
     }
+    *pbuf = NULL;
 }
 
 uint8_t bit_read_bit(BitReader *buf) {

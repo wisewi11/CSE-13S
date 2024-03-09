@@ -25,7 +25,6 @@ void node_free(Node **node) {
         node_free(&((*node)->right));
         (*node)->right = NULL;
     }
-
     free(*node);
     *node = NULL;
 }

@@ -18,7 +18,6 @@ struct PriorityQueue {
 
 PriorityQueue *pq_create(void) {
     PriorityQueue *pq = malloc(sizeof(PriorityQueue));
-
     pq->list = NULL;
 
     return pq;
@@ -47,7 +46,6 @@ bool pq_is_empty(PriorityQueue *q) {
 
 bool pq_size_is_1(PriorityQueue *q) {
     if (pq_is_empty(q)) {
-
         return false;
     } else {
         return q->list->next == NULL;
@@ -56,11 +54,9 @@ bool pq_size_is_1(PriorityQueue *q) {
 
 bool pq_less_than(Node *n1, Node *n2) {
     if (n1->weight < n2->weight) {
-
         return true;
     }
     if (n1->weight > n2->weight) {
-
         return false;
     } else {
         return n1->symbol < n2->symbol;
@@ -102,7 +98,6 @@ void enqueue(PriorityQueue *q, Node *tree) {
                 start_list = next_list;
                 next_list = next_list->next;
             }
-
             start_list->next = new_list;
             new_list->next = next_list;
         }

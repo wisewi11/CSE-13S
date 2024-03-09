@@ -72,7 +72,6 @@ void dehuff_decompress_file(FILE *fout, BitReader *inbuf) {
 
 int main(int argc, char **argv) {
     int opt;
-
     char *finName = NULL;
     char *foutName = NULL;
     bool needHelp = false;

@@ -22,7 +22,6 @@ uint32_t fill_histogram(FILE *fin, uint32_t *histogram) {
 
     histogram[0x00]++;
     histogram[0xFF]++;
-
     uint32_t fileSize = 0;
     int byte = fgetc(fin);
 
@@ -53,11 +52,9 @@ Node *create_tree(uint32_t *histogram, uint16_t *numLeaves) {
     while (!pq_size_is_1(pq)) {
         Node *left = dequeue(pq);
         Node *right = dequeue(pq);
-
         Node *parent_node = node_create(0, left->weight + right->weight);
         parent_node->left = left;
         parent_node->right = right;
-
         enqueue(pq, parent_node);
         leafCount++;
     }
@@ -97,7 +94,6 @@ void huff_compress_file(BitWriter *outbuf, FILE *fin, uint32_t fileSize, uint16_
     bit_write_uint8(outbuf, 'C');
     bit_write_uint32(outbuf, fileSize);
     bit_write_uint16(outbuf, numLeaves);
-
     huff_write_tree(outbuf, code_tree);
 
     while (true) {
@@ -117,7 +113,6 @@ void huff_compress_file(BitWriter *outbuf, FILE *fin, uint32_t fileSize, uint16_
 
 int main(int argc, char **argv) {
     int opt;
-
     char *finName = NULL;
     char *foutName = NULL;
     bool needHelp = false;
@@ -165,17 +160,12 @@ int main(int argc, char **argv) {
 
     uint32_t histogram[256];
     uint16_t numLeaves;
-
     uint32_t fileSize = fill_histogram(fin, histogram);
-
     Node *code_tree = create_tree(histogram, &numLeaves);
     Code code_table[256];
-
     fill_code_table(code_table, code_tree, 0, 0);
-
     fseek(fin, 0, SEEK_SET);
     huff_compress_file(bit_writer, fin, fileSize, numLeaves, code_tree, code_table);
-
     node_free(&code_tree);
     fclose(fin);
     bit_write_close(&bit_writer);
