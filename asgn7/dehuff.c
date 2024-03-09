@@ -8,7 +8,7 @@
 #include <stdlib.h>
 #include <unistd.h>
 
-#define USAGE_MESSAGE                                                                              \
+#define USAGE                                                                                      \
     "Usage: dehuff -i infile -o outfile\n"                                                         \
     "       dehuff -v -i infile -o outfile\n"                                                      \
     "       dehuff -h\n"
@@ -29,8 +29,8 @@ void dehuff_decompress_file(FILE *fout, BitReader *inbuf) {
     assert(type2 == 'C');
     Node *node;
 
-    uint16_t num_nodes = 2 * numLeaves - 1;
-    for (int i = 0; i < num_nodes; i++) {
+    uint16_t numNodes = 2 * numLeaves - 1;
+    for (int i = 0; i < numNodes; i++) {
         uint8_t bit = bit_read_bit(inbuf);
         if (bit) {
             uint8_t symbol = bit_read_uint8(inbuf);
@@ -73,9 +73,9 @@ void dehuff_decompress_file(FILE *fout, BitReader *inbuf) {
 int main(int argc, char **argv) {
     int opt;
 
-    bool needHelp = false;
     char *finName = NULL;
     char *foutName = NULL;
+    bool needHelp = false;
 
     while ((opt = getopt(argc, argv, "o:i:h")) != -1) {
         switch (opt) {
@@ -86,7 +86,7 @@ int main(int argc, char **argv) {
     }
 
     if (needHelp) {
-        printf(USAGE_MESSAGE);
+        printf(USAGE);
         return 0;
     }
 
@@ -94,19 +94,19 @@ int main(int argc, char **argv) {
 
     if (finName == NULL) {
         printf("dehuff:  -i option is required\n");
-        printf(USAGE_MESSAGE);
+        printf(USAGE);
         return 0;
     }
 
     if (foutName == NULL) {
         printf("dehuff:  -o option is required\n");
-        printf(USAGE_MESSAGE);
+        printf(USAGE);
         return 0;
     } else {
         fout = fopen(foutName, "w");
         if (!fout) {
             printf("dehuff:  error reading input file %s\n", foutName);
-            printf(USAGE_MESSAGE);
+            printf(USAGE);
             return 1;
         }
     }

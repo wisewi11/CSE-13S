@@ -46,17 +46,25 @@ bool pq_is_empty(PriorityQueue *q) {
 }
 
 bool pq_size_is_1(PriorityQueue *q) {
-    if (pq_is_empty(q))
+    if (pq_is_empty(q)) {
+
         return false;
-    return q->list->next == NULL;
+    } else {
+        return q->list->next == NULL;
+    }
 }
 
 bool pq_less_than(Node *n1, Node *n2) {
-    if (n1->weight < n2->weight)
+    if (n1->weight < n2->weight) {
+
         return true;
-    if (n1->weight > n2->weight)
+    }
+    if (n1->weight > n2->weight) {
+
         return false;
-    return n1->symbol < n2->symbol;
+    } else {
+        return n1->symbol < n2->symbol;
+    }
 }
 
 void pq_print(PriorityQueue *q) {
@@ -77,7 +85,6 @@ void pq_print(PriorityQueue *q) {
 
 void enqueue(PriorityQueue *q, Node *tree) {
     ListElement *new_list = malloc(sizeof(ListElement));
-
     new_list->next = NULL;
     new_list->tree = tree;
 
@@ -85,7 +92,6 @@ void enqueue(PriorityQueue *q, Node *tree) {
         q->list = new_list;
     } else {
         ListElement *start_list = q->list;
-
         if (pq_less_than(new_list->tree, start_list->tree)) {
             q->list = new_list;
             new_list->next = start_list;
@@ -109,10 +115,8 @@ Node *dequeue(PriorityQueue *q) {
         exit(1);
         return NULL;
     }
-
     ListElement *list = q->list;
     q->list = list->next;
-
     Node *tree = list->tree;
     free(list);
 
