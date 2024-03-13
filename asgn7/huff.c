@@ -181,13 +181,10 @@ int main(int argc, char **argv) {
     huff_compress_file(bit_writer, fin, fileSize, numLeaves, code_tree, code_table);
 
     bit_write_close(&bit_writer);
-    bit_writer = NULL;
 
     fclose(fin);
-    fin = NULL;
 
     node_free(&code_tree);
-    code_tree = NULL;
 
     return 0;
 }

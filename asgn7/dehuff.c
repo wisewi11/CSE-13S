@@ -135,10 +135,8 @@ int main(int argc, char **argv) {
     dehuff_decompress_file(fout, bit_reader);
 
     bit_read_close(&bit_reader);
-    bit_reader = NULL;
 
     fclose(fout);
-    fout = NULL;
 
     return 0;
 }
