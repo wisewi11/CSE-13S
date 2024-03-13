@@ -10,14 +10,13 @@ struct BitReader {
 };
 
 BitReader *bit_read_open(const char *filename) {
-    BitReader *buf = malloc(sizeof(BitReader));
     FILE *underlying_stream = fopen(filename, "r");
 
     if (underlying_stream == 0)
         return NULL;
 
+    BitReader *buf = malloc(sizeof(BitReader));
     buf->underlying_stream = underlying_stream;
-    buf->byte = 0x00;
     buf->bit_position = 8;
 
     return buf;
@@ -35,9 +34,8 @@ uint8_t bit_read_bit(BitReader *buf) {
     if (buf->bit_position > 7) {
         int x = fgetc(buf->underlying_stream);
         if (x == EOF) {
-            fprintf(stderr, "Attempting to bit read EOF\n");
-            exit(1);
-            return 0;
+            fprintf(stderr, "cannot read file");
+            return 1;
         }
 
         buf->byte = (uint8_t) x;
@@ -51,7 +49,7 @@ uint8_t bit_read_bit(BitReader *buf) {
 }
 
 uint8_t bit_read_uint8(BitReader *buf) {
-    uint8_t byte = 0x0;
+    uint8_t byte = 0;
 
     for (int i = 0; i < 8; i++) {
         uint8_t bit = bit_read_bit(buf);
@@ -62,7 +60,7 @@ uint8_t bit_read_uint8(BitReader *buf) {
 }
 
 uint16_t bit_read_uint16(BitReader *buf) {
-    uint16_t byte = 0x0;
+    uint16_t byte = 0;
 
     for (int i = 0; i < 16; i++) {
         uint8_t bit = bit_read_bit(buf);
@@ -73,7 +71,7 @@ uint16_t bit_read_uint16(BitReader *buf) {
 }
 
 uint32_t bit_read_uint32(BitReader *buf) {
-    uint32_t byte = 0x0;
+    uint32_t byte = 0;
 
     for (int i = 0; i < 32; i++) {
         uint8_t bit = bit_read_bit(buf);

@@ -10,16 +10,14 @@ struct BitWriter {
 };
 
 BitWriter *bit_write_open(const char *filename) {
-    BitWriter *buf = malloc(sizeof(BitWriter));
     FILE *underlying_stream = fopen(filename, "w");
 
     if (underlying_stream == 0)
         return NULL;
 
-    buf->underlying_stream = underlying_stream;
-    buf->byte = 0x0;
-    buf->bit_position = 0;
+    BitWriter *buf = malloc(sizeof(BitWriter));
 
+    buf->underlying_stream = underlying_stream;
     return buf;
 }
 
@@ -38,8 +36,8 @@ void bit_write_close(BitWriter **pbuf) {
 void bit_write_bit(BitWriter *buf, uint8_t bit) {
     if (buf->bit_position > 7) {
         fputc(buf->byte, buf->underlying_stream);
-        buf->byte = 0x0;
         buf->bit_position = 0;
+        buf->byte = 0;
     }
 
     if (bit & 1)
