@@ -18,6 +18,7 @@ struct PriorityQueue {
 
 PriorityQueue *pq_create(void) {
     PriorityQueue *pq = malloc(sizeof(PriorityQueue));
+    pq->list = NULL;
     return pq;
 }
 
