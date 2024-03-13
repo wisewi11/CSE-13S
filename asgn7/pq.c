@@ -19,7 +19,6 @@ struct PriorityQueue {
 PriorityQueue *pq_create(void) {
     PriorityQueue *pq = malloc(sizeof(PriorityQueue));
     pq->list = NULL;
-
     return pq;
 }
 
@@ -27,12 +26,10 @@ void pq_free(PriorityQueue **q) {
     while (!pq_is_empty(*q)) {
         ListElement *list = (*q)->list;
         (*q)->list = list->next;
-
         if (list->tree != NULL) {
             node_free(&(list->tree));
             list->tree = NULL;
         }
-
         free(list);
     }
 
@@ -93,7 +90,6 @@ void enqueue(PriorityQueue *q, Node *tree) {
             new_list->next = start_list;
         } else {
             ListElement *next_list = start_list->next;
-
             while (next_list != NULL && pq_less_than(next_list->tree, new_list->tree)) {
                 start_list = next_list;
                 next_list = next_list->next;
