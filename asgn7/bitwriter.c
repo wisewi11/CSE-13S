@@ -16,6 +16,8 @@ BitWriter *bit_write_open(const char *filename) {
         return NULL;
 
     BitWriter *buf = malloc(sizeof(BitWriter));
+    buf->byte = 0;
+    buf->bit_position = 0;
 
     buf->underlying_stream = underlying_stream;
     return buf;

@@ -5,6 +5,10 @@
 
 Node *node_create(uint8_t symbol, uint32_t weight) {
     Node *n = malloc(sizeof(Node));
+    n->code = 0;
+    n->left = NULL;
+    n->right = NULL;
+    n->code_length = 0;
     n->symbol = symbol;
     n->weight = weight;
 
