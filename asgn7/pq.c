@@ -18,19 +18,20 @@ struct PriorityQueue {
 
 PriorityQueue *pq_create(void) {
     PriorityQueue *pq = malloc(sizeof(PriorityQueue));
-    pq->list = NULL;
     return pq;
 }
 
 void pq_free(PriorityQueue **q) {
     while (!pq_is_empty(*q)) {
-        ListElement *list = (*q)->list;
-        (*q)->list = list->next;
-        if (list->tree != NULL) {
-            node_free(&(list->tree));
-            list->tree = NULL;
+        ListElement *l = (*q)->list;
+        (*q)->list = l->next;
+
+        if (!(l->tree)) {
+            node_free(&(l->tree));
+            l->tree = NULL;
         }
-        free(list);
+
+        free(l);
     }
 
     free(*q);
@@ -45,16 +46,15 @@ bool pq_size_is_1(PriorityQueue *q) {
     if (pq_is_empty(q)) {
         return false;
     } else {
-        return q->list->next == NULL;
+        return !(q->list->next);
     }
 }
 
 bool pq_less_than(Node *n1, Node *n2) {
-    if (n1->weight < n2->weight) {
-        return true;
-    }
     if (n1->weight > n2->weight) {
         return false;
+    } else if (n1->weight < n2->weight) {
+        return true;
     } else {
         return n1->symbol < n2->symbol;
     }
@@ -77,39 +77,46 @@ void pq_print(PriorityQueue *q) {
 }
 
 void enqueue(PriorityQueue *q, Node *tree) {
-    ListElement *new_list = malloc(sizeof(ListElement));
-    new_list->next = NULL;
-    new_list->tree = tree;
+    ListElement *nl = malloc(sizeof(ListElement));
+
+    nl->tree = tree;
+    nl->next = NULL;
 
     if (pq_is_empty(q)) {
-        q->list = new_list;
-    } else {
-        ListElement *start_list = q->list;
-        if (pq_less_than(new_list->tree, start_list->tree)) {
-            q->list = new_list;
-            new_list->next = start_list;
-        } else {
-            ListElement *next_list = start_list->next;
-            while (next_list != NULL && pq_less_than(next_list->tree, new_list->tree)) {
-                start_list = next_list;
-                next_list = next_list->next;
-            }
-            start_list->next = new_list;
-            new_list->next = next_list;
-        }
+        q->list = nl;
+        return;
     }
+
+    ListElement *sl = q->list;
+
+    if (pq_less_than(nl->tree, sl->tree)) {
+        nl->next = sl;
+        q->list = nl;
+        return;
+    }
+
+    ListElement *nel = sl->next;
+
+    while (nel != NULL && pq_less_than(nel->tree, nl->tree)) {
+        sl = nel;
+        nel = nel->next;
+    }
+
+    sl->next = nl;
+    nl->next = nel;
 }
 
 Node *dequeue(PriorityQueue *q) {
     if (pq_is_empty(q)) {
-        fprintf(stderr, "Attempting to dequeue an empty queue\n");
-        exit(1);
+        fprintf(stderr, "cannot close queue");
         return NULL;
     }
-    ListElement *list = q->list;
-    q->list = list->next;
-    Node *tree = list->tree;
-    free(list);
+
+    ListElement *l = q->list;
+
+    q->list = l->next;
+    Node *tree = l->tree;
+    free(l);
 
     return tree;
 }
